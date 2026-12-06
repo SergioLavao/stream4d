@@ -32,11 +32,6 @@
   .lead { font-size: 21px; font-weight: 400; max-width: 800px; margin: 22px auto 24px; line-height: 1.35; }
   video.hero { width: 100%; display: block; border-radius: 10px; background: #000; }
 
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
-  .stats li { background: var(--tint); border: 1px solid #dfeae2; border-radius: 10px; padding: 14px 10px; text-align: center; }
-  .stats b { display: block; font-size: 34px; font-weight: 700; line-height: 1.05; color: var(--ours); }
-  .stats span { font-size: 14.5px; font-weight: 400; color: #333; line-height: 1.25; display: block; margin-top: 4px; }
-
   section { margin: 64px 0; scroll-margin-top: 56px; }
   h2 { font-size: 30px; font-weight: 600; text-align: center; line-height: 1.2; margin: 0 0 6px; }
   .sub { text-align: center; color: #444; max-width: 780px; margin: 0 auto 22px; font-size: 18px; }
@@ -73,17 +68,10 @@
   .cmp-side .big { font-size: 20px; font-weight: 400; }
   .note { font-size: 14.5px; color: var(--mute); }
 
-  /* three ideas */
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 0 22px; }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .card .n { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
-  .card p { margin: 6px 0 10px; font-size: 16px; }
-  .card .k { font-weight: 600; color: var(--ours); font-size: 16px; }
-
   /* results */
   .res { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; margin: 0 0 44px; }
   .res.flip > :first-child { order: 2; }
-  .res > *, .cmp-grid > *, .cards > * { min-width: 0; }
+  .res > *, .cmp-grid > * { min-width: 0; }
   .res p { margin: 0 0 10px; }
   .res .num { font-size: 44px; font-weight: 700; line-height: 1; color: var(--ours); margin: 0 0 6px; }
   .wide { margin: 0 0 44px; }
@@ -102,8 +90,7 @@
 
   @media (max-width: 760px) {
     h1 { font-size: 30px; } h1 small { font-size: 19px; } h2 { font-size: 25px; }
-    .stats { grid-template-columns: repeat(2, 1fr); } .stats b { font-size: 28px; }
-    .cmp-grid, .cards, .res { grid-template-columns: 1fr; } .res.flip > :first-child { order: 0; }
+    .cmp-grid, .res { grid-template-columns: 1fr; } .res.flip > :first-child { order: 0; }
     .topnav a { display: none; }
   }
 </style>
@@ -111,7 +98,7 @@
 <body>
 <nav class="topnav"><div>
   <strong>Stream4D</strong>
-  <a href="#compare">Comparisons</a><a href="#live">Live scenes</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#related">Prior systems</a><a href="#abstract">Abstract</a>
+  <a href="#live">Live scenes</a><a href="#related">Prior systems</a><a href="#compare">Comparisons</a><a href="#how">How it works</a><a href="#results">Results</a>
 </div></nav>
 
 <div class="container">
@@ -121,23 +108,35 @@
     <p class="affil">Rice University</p>
     <p class="lead">Point a few phones at a scene and walk through it live, from anywhere. No depth sensors, no rig,
       no calibration targets: just smartphones on a 5G network.</p>
-    <ul class="stats">
-      <li><b>27 FPS</b><span>live 3D reconstruction updates, against 11 with all views</span></li>
-      <li><b>365 ms</b><span>end to end, from phone camera to headset display</span></li>
-      <li><b>&minus;36%</b><span>LPIPS near input views (+3.9 dB PSNR) than using every phone</span></li>
-      <li><b>44&ndash;62%</b><span>less uplink: only 3 of up to 10 phones stream at a time</span></li>
-    </ul>
   </header>
 
-  <section id="teaser">
-    <figure>
-      <a href="img/fig1.jpg"><img src="img/fig1.jpg" alt="Three panels: smartphones on tripods capture a guitarist in a park; an edge server reconstructs the scene as 3D Gaussians from the phones the viewer needs; a remote viewer with a headset explores the live scene."></a>
-      <figcaption><b>The viewer decides what is captured.</b> Smartphones capture the scene without a fixed rig (left). The
-        viewer&rsquo;s pose decides which <i>k</i> phones stream; the edge server reconstructs the scene from their views in
-        real time as 3D Gaussians and renders it remotely (middle). The viewer explores the live scene with six degrees of
-        freedom (right).</figcaption>
-    </figure>
+  <section id="live">
+    <h2>Walking through live scenes</h2>
+    <p class="sub">Stream4D output as the viewer moves freely: indoors and outdoors, with people in motion.</p>
+    <video class="hero" src="videos/trailer.mp4" poster="videos/trailer.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
   </section>
+
+
+  <section id="related">
+    <h2>What no earlier live system combines</h2>
+    <p class="sub">RGB-only capture, no calibration procedure, wireless cameras, the whole scene, and capture that follows
+      the viewer.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>System</th><th>3D format</th><th>RGB only</th><th>Calibration free</th><th>Wireless capture</th><th>Whole scene</th><th>Viewer-driven capture</th></tr></thead>
+        <tbody>
+          <tr><td>MetaStream</td><td>Point cloud</td><td class="no">&times;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td><td class="no">&times;</td></tr>
+          <tr><td>MeshReduce</td><td>TSDF mesh</td><td class="no">&times;</td><td class="no">&times;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td></tr>
+          <tr><td>LiVo</td><td>Point cloud</td><td class="no">&times;</td><td class="no">&times;</td><td class="no">&times;</td><td class="yes">&check;</td><td>&#9702;</td></tr>
+          <tr><td>Tele360</td><td>3D Gaussians</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td><td class="no">&times;</td><td class="no">&times;</td></tr>
+          <tr class="us"><td>Stream4D</td><td>3D Gaussians</td><td class="yes">&check;</td><td class="yes">&check;&dagger;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="yes">&check;</td></tr>
+        </tbody>
+        <caption>&#9702; LiVo drops content outside the viewer&rsquo;s view after reconstruction. &dagger; Poses come from one
+          frame per phone at the start of a session; the phones then stay fixed.</caption>
+      </table>
+    </div>
+  </section>
+
 
   <section id="compare">
     <h2>More cameras do not make a better picture</h2>
@@ -167,36 +166,25 @@
     </div>
   </section>
 
-  <section id="live">
-    <h2>Walking through live scenes</h2>
-    <p class="sub">Stream4D output as the viewer moves freely: indoors and outdoors, with people in motion.</p>
-    <video class="hero" src="videos/trailer.mp4" poster="videos/trailer.jpg" muted loop playsinline controls preload="none"></video>
-  </section>
 
   <section id="how">
     <h2>How it works</h2>
     <p class="sub">Stream4D is viewer-centric: the viewer&rsquo;s pose drives which phones stream and which views the model
       sees. The reconstruction model itself is untouched.</p>
-    <div class="cards">
-      <div class="card"><div class="n">1 &middot; Select</div><h3>Pose-guided view selection</h3>
-        <p>A geometric relevance score (viewing angle and distance to the viewer) ranks the phones without looking at
-          their video. The top <i>k</i>&nbsp;=&nbsp;3 are reconstructed, most relevant first.</p>
-        <div class="k">0.83&times; the LPIPS of all views; an oracle gets 0.73&times;, random 1.96&times;</div></div>
-      <div class="card"><div class="n">2 &middot; Stream</div><h3>Motion-adaptive camera streaming</h3>
-        <p>Unselected phones pause their encoder but keep their connection, so they resume fast. A 2&nbsp;s linger absorbs
-          rapid changes as the viewer moves.</p>
-        <div class="k">Resume in 0.20 s instead of 0.96 s (median)</div></div>
-      <div class="card"><div class="n">3 &middot; Align</div><h3>Spatially consistent reconstruction</h3>
-        <p>Every reconstruction is mapped to the world frame of a one-shot, target-free calibration, so the scene does
-          not jump when the selected phones change.</p>
-        <div class="k">58% less image displacement across camera switches</div></div>
-    </div>
+    <figure style="margin-bottom:28px">
+      <a href="img/fig1.jpg"><img src="img/fig1.jpg" alt="Three panels: smartphones on tripods capture a guitarist in a park; an edge server reconstructs the scene as 3D Gaussians from the phones the viewer needs; a remote viewer with a headset explores the live scene."></a>
+      <figcaption><b>The viewer decides what is captured.</b> Smartphones capture the scene without a fixed rig (left). The
+        viewer&rsquo;s pose decides which <i>k</i> phones stream; the edge server reconstructs the scene from their views in
+        real time as 3D Gaussians and renders it remotely (middle). The viewer explores the live scene with six degrees of
+        freedom (right).</figcaption>
+    </figure>
     <figure class="frame">
       <a href="img/fig4.jpg"><img src="img/fig4.jpg" loading="lazy" alt="System overview: pose-guided view selection, motion-adaptive camera streaming, and spatially consistent reconstruction with edge rendering to a remote viewer."></a>
     </figure>
     <p class="cap">Phones send ordinary 2D video; the edge (an NVIDIA GH200 that also hosts the private 5G RAN) reconstructs
       with Depth Anything 3 and returns a rendered 2D view to a Meta Quest 3. No 3D data ever crosses the network.</p>
   </section>
+
 
   <section id="results">
     <h2>Results</h2>
@@ -279,37 +267,6 @@
       </div>
     </div>
 
-    <div class="res">
-      <div>
-        <p class="num">0.20 s to resume</p>
-        <h3>Paused phones come back before the viewer notices</h3>
-        <p>Pausing the encoder while keeping the connection, the server-side decoder and the radio attachment cuts the
-          median time to high-quality video (SSIM&nbsp;&ge;&nbsp;0.9) from 0.96&nbsp;s to 0.20&nbsp;s. Once a newly selected
-          phone&rsquo;s first frame arrives, LPIPS falls from 0.72 to 0.19 within 200&nbsp;ms.</p>
-      </div>
-      <figure class="frame"><a href="img/fig5.png"><img src="img/fig5.png" loading="lazy" alt="CDF of time to resume high-quality video: Stream4D pause has a median of 0.20 s, reconnecting 0.96 s."></a></figure>
-    </div>
-
-    <div class="res flip">
-      <div>
-        <p class="num">&minus;58% displacement</p>
-        <h3>The scene stays put when the cameras change</h3>
-        <p>Feed-forward models place each reconstruction in its own frame. Aligning to cached calibrated poses, and
-          anchoring to the most relevant phone when the selected phones sit in a line, keeps the picture still.</p>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>Across camera switches</th><th>No re-alignment</th><th>Umeyama</th><th class="ours">Stream4D</th></tr></thead>
-            <tbody>
-              <tr><td>Image displacement (%)</td><td>0.86</td><td>1.86</td><td class="win">0.36</td></tr>
-              <tr><td>Image change (LPIPS)</td><td>0.183</td><td>0.206</td><td class="win">0.146</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <figure><a href="img/fig19.jpg"><img src="img/fig19.jpg" loading="lazy" alt="Renders just after a camera switch: no re-alignment LPIPS 0.28, Umeyama only 0.61, Stream4D 0.11."></a>
-        <figcaption>The rendered view right after the selected phones change.</figcaption></figure>
-    </div>
-
     <figure class="wide frame">
       <a href="img/fig20.png"><img src="img/fig20.png" loading="lazy" alt="Box plots of LPIPS and PSNR per scene for DA3, AnySplat and WorldMirror 2.0, all views against Stream4D, near and between views."></a>
     </figure>
@@ -318,44 +275,6 @@
       and 2.1&nbsp;dB, with no change to any of the models.</p>
   </section>
 
-  <section id="related">
-    <h2>What no earlier live system combines</h2>
-    <p class="sub">RGB-only capture, no calibration procedure, wireless cameras, the whole scene, and capture that follows
-      the viewer.</p>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>System</th><th>3D format</th><th>RGB only</th><th>Calibration free</th><th>Wireless capture</th><th>Whole scene</th><th>Viewer-driven capture</th></tr></thead>
-        <tbody>
-          <tr><td>MetaStream</td><td>Point cloud</td><td class="no">&times;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td><td class="no">&times;</td></tr>
-          <tr><td>MeshReduce</td><td>TSDF mesh</td><td class="no">&times;</td><td class="no">&times;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td></tr>
-          <tr><td>LiVo</td><td>Point cloud</td><td class="no">&times;</td><td class="no">&times;</td><td class="no">&times;</td><td class="yes">&check;</td><td>&#9702;</td></tr>
-          <tr><td>Tele360</td><td>3D Gaussians</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td><td class="no">&times;</td><td class="no">&times;</td></tr>
-          <tr class="us"><td>Stream4D</td><td>3D Gaussians</td><td class="yes">&check;</td><td class="yes">&check;&dagger;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="yes">&check;</td></tr>
-        </tbody>
-        <caption>&#9702; LiVo drops content outside the viewer&rsquo;s view after reconstruction. &dagger; Poses come from one
-          frame per phone at the start of a session; the phones then stay fixed.</caption>
-      </table>
-    </div>
-  </section>
-
-  <section id="abstract">
-    <h2>Abstract</h2>
-    <p>Real-time volumetric video allows viewers to explore live 3D scenes with six degrees of freedom (6DoF). However,
-      existing systems perform 3D reconstruction on dedicated camera rigs connected to local servers, limiting real-time
-      volumetric video to indoor, controlled settings or pre-recorded scenes. In response, we develop Stream4D, a system
-      that captures the scene from multiple commodity smartphones, streams their video over wireless networks, and
-      reconstructs the live scene using 3D foundation models. The key challenge is that reconstruction quality generally
-      improves with additional views, but each active camera adds a stream that the uplink must carry and a view that the
-      3D reconstruction model must process. Streaming all cameras can therefore congest the uplink, and processing all
-      views can prevent the system from meeting real-time requirements. Our key insight is that a few well-selected views
-      can save bandwidth, reduce processing time, and maintain or even improve reconstruction quality. Stream4D therefore
-      reconstructs from the <i>k</i> most relevant views, selected and ordered based on viewer feedback, and pauses the
-      encoders of unselected phones. We evaluate Stream4D on eight live runs across five scenes, with up to 10 smartphones
-      over a 5G network. Compared with streaming and processing all cameras, Stream4D with <i>k</i>&nbsp;=&nbsp;3 reduces
-      LPIPS by 36% and improves PSNR by 3.9&nbsp;dB on average near input views, while maintaining comparable quality
-      between views on average. Stream4D reduces uplink demand by 44&ndash;62% and sustains 27&nbsp;FPS at 365&nbsp;ms
-      end-to-end latency.</p>
-  </section>
 </div>
 
 <footer>Stream4D &middot; Rice University &middot; All numbers on this page are from the paper.</footer>
