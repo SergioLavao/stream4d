@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream4D Results</title>
+<link href="https://fonts.googleapis.com/css?family=Titillium+Web:300,400,600&display=swap" rel="stylesheet">
+<style>
+  /* Layout and type after a common project-page style: 900 px white page, Titillium Web, centred headings over a rule */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #222;
+         font: 300 17px/1.4 "Titillium Web", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .topnav { background: #eee; }
+  .topnav span { display: inline-block; padding: 14px 16px; font-size: 18px; font-weight: 600; color: #000; }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 36px; font-weight: 500; line-height: 1.15; text-align: center; margin: 32px 0 8px; }
+  .subtitle { text-align: center; color: #666; margin: 0 0 8px; }
+  h2 { font-size: 1.5em; font-weight: 400; text-align: center; margin: 16px 0 4px; }
+  hr { height: 1px; border: 0; border-top: 1px solid #ddd; margin: 0 0 16px; }
+  section { margin: 40px 0; }
+  p { line-height: 1.35; }
+  .note { text-align: center; color: #444; margin: 0 auto 8px; max-width: 760px; }
+  .caption-center { font-size: 16px; color: #666; text-align: center; margin: 8px 0; }
+  .result-video { width: 100%; display: block; border: 1px solid #ddd; border-radius: 8px; background: #000; }
+
+  /* scene picker: thumbnails, the active one enlarged with a blue ring */
+  .dots { list-style: none; padding: 0; margin: 20px 0; display: flex; justify-content: center; align-items: center;
+          gap: 24px; flex-wrap: wrap; min-height: 76px; }
+  .dot { background: none; border: 0; padding: 0; cursor: pointer; text-align: center; font: inherit; color: #666; }
+  .dot img { width: 48px; height: 48px; object-fit: cover; border: 2px solid #c1bfbf; border-radius: 8px; padding: 2px;
+             display: block; margin: 0 auto 4px; transition: all .3s ease-in-out; }
+  .dot:hover img { transform: scale(1.1); }
+  .dot[aria-selected="true"] img { width: 64px; height: 64px; border-color: #1772d0; box-shadow: 0 0 10px rgba(23, 114, 208, .7); }
+  .dot[aria-selected="true"] { color: #1772d0; }
+  .dot span { font-size: 13px; }
+
+  /* wipe comparison: Stream4D underneath, the baseline on top clipped to the left of the handle */
+  .compare { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 9 / 16; overflow: hidden;
+             border: 1px solid #ddd; border-radius: 8px; background: #000; cursor: ew-resize; touch-action: pan-y; }
+  .compare video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .compare .top { clip-path: inset(0 50% 0 0); }
+  .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff;
+            box-shadow: 0 0 3px rgba(0, 0, 0, .5); pointer-events: none; }
+  .tag { position: absolute; top: 10px; padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: 400;
+         color: #fff; background: rgba(0, 0, 0, .55); pointer-events: none; }
+  .tag.left { left: 10px; } .tag.right { right: 10px; }
+  .rates { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; font-size: 16px; margin: 10px 0 0; }
+  .rates b { font-weight: 600; }
+  .base { color: #b3261e; } .ours { color: #1e7a3c; }
+  a:link, a:visited { color: #1772d0; text-decoration: none; } a:hover { color: #f09228; }
+  .draft { color: #d00000; }
+  .lead { text-align: center; font-size: 20px; font-weight: 400; max-width: 760px; margin: 0 auto 16px; }
+  .lead b { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="topnav"><span>Stream4D</span></div>
+<div class="container">
+  <h1>Stream4D <span class="draft">(DRAFT)</span></h1>
+  <p class="subtitle">Live volumetric video from smartphones</p>
+
+  <section id="video">
+    <h2>Result</h2>
+    <hr>
+    <p class="lead">Stream4D: a <b>real-time</b>, <b>end-to-end</b>, <b>bandwidth-efficient</b> volumetric video system
+      that uses smartphones. <b>No depth, no rig is required.</b></p>
+    <video class="result-video" src="videos/trailer.mp4" poster="videos/trailer.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
+  </section>
+
+  <section id="comparisons">
+    <h2>Comparisons</h2>
+    <hr>
+    <p class="note">The same recorded phone frames and the same camera path, played in real time: each method shows only
+      its newest finished reconstruction. Left of the slider: the baseline, DA3 reconstructing from every phone. Right:
+      Stream4D, reconstructing from the three phones most relevant to the viewer. Drag (or hover) to compare.</p>
+    <ul class="dots" id="picker" role="tablist"></ul>
+    <div class="compare" id="compare">
+      <video id="v-ours" muted loop playsinline preload="auto"></video>
+      <video id="v-base" class="top" muted loop playsinline preload="auto"></video>
+      <div class="handle" id="handle"></div>
+      <span class="tag left">Baseline</span><span class="tag right">Stream4D</span>
+    </div>
+    <div class="rates" id="rates"></div>
+    <p class="caption-center" id="caption"></p>
+  </section>
+</div>
+<script>
+// One entry per scene: two renders of the same camera path, and each method's measured reconstructions per second.
+const SCENES = [
+  { name: "Table", id: "outdoor", rates: [3.3, 26.7], text: "The viewer steps toward the person and moves around him (±5°)." },
+  { name: "Tree", id: "fig1", rates: [3.8, 26.8], text: "The viewer steps toward the person and moves around him (±10°)." },
+  { name: "Conference", id: "conference", rates: [3.3, 26.9], text: "The person gets up and walks around the room; the viewer steps forward and moves around (±10°)." },
+  { name: "Desk", id: "desk", rates: [3.3, 26.9], text: "The viewer moves from one phone's pose to another's, then steps toward the person." },
+];
+
+const picker = document.getElementById("picker"), box = document.getElementById("compare");
+const ours = document.getElementById("v-ours"), base = document.getElementById("v-base"), handle = document.getElementById("handle");
+
+function show(i) {
+  const s = SCENES[i];
+  [...picker.children].forEach((li, j) => li.firstChild.setAttribute("aria-selected", j === i));
+  ours.src = `videos/${s.id}_ours.mp4`; base.src = `videos/${s.id}_baseline.mp4`; ours.poster = `videos/${s.id}_ours.jpg`;
+  const r = (k, cls, label) => `<span class="${cls}"><b>${label}</b>${s.rates[k] ? ` · ${s.rates[k]} reconstructions/s` : ""}</span>`;
+  document.getElementById("rates").innerHTML = r(0, "base", "Baseline: DA3, all phones") + r(1, "ours", "Stream4D");
+  document.getElementById("caption").textContent = s.text;
+  Promise.all([ours.play(), base.play()]).catch(() => {});
+}
+SCENES.forEach((s, i) => {
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.className = "dot"; b.type = "button"; b.setAttribute("role", "tab");
+  b.innerHTML = `<img alt="" src="videos/${s.id}_ours.jpg"><span></span>`; b.lastChild.textContent = s.name;
+  b.onclick = () => show(i); li.append(b); picker.append(li);
+});
+
+// keep the two videos on the same frame (the baseline follows Stream4D)
+ours.addEventListener("timeupdate", () => { if (Math.abs(base.currentTime - ours.currentTime) > 0.05) base.currentTime = ours.currentTime; });
+ours.addEventListener("seeked", () => { base.currentTime = ours.currentTime; });
+
+// the slider: mouse follows on hover, touch and pen while pressed
+function wipe(e) {
+  const r = box.getBoundingClientRect(), x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * 100;
+  base.style.clipPath = `inset(0 ${100 - x}% 0 0)`; handle.style.left = `${x}%`;
+}
+box.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) wipe(e); });
+box.addEventListener("pointerdown", wipe);
+
+show(0);
+</script>
+</body>
+</html>
