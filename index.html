@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stream4D: Real-time End-to-End Volumetric Video from Smartphones over Wireless Networks</title>
-<meta name="description" content="Live 6DoF volumetric video from commodity smartphones over 5G: 27 FPS, 365 ms end to end, 44-62% less uplink.">
+<meta name="description" content="Live 6DoF volumetric video from commodity smartphones over wireless networks: 27 FPS, 365 ms end to end, 44-62% less uplink.">
 <link href="https://fonts.googleapis.com/css?family=Titillium+Web:300,400,600,700&display=swap" rel="stylesheet">
 <style>
   :root { --ours: #1e7a3c; --base: #b3261e; --ink: #1c1c1c; --mute: #666; --line: #ddd; --tint: #f4f8f5; --link: #1772d0; }
@@ -152,7 +152,7 @@
     <figure class="frame">
       <a href="img/fig4.jpg"><img src="img/fig4.jpg" loading="lazy" alt="System overview: pose-guided view selection, motion-adaptive camera streaming, and spatially consistent reconstruction with edge rendering to a remote viewer."></a>
     </figure>
-    <p class="cap">Phones send ordinary 2D video; the edge (an NVIDIA GH200 that also hosts the private 5G RAN) reconstructs
+    <p class="cap">Phones send ordinary 2D video; the edge server reconstructs
       with Depth Anything 3 and returns a rendered 2D view to a Meta Quest 3. No 3D data ever crosses the network.</p>
   </section>
 
@@ -189,7 +189,7 @@
   <section id="results">
     <h2>Results</h2>
     <p class="sub">Eight live runs (30 captures, 62 minutes) of five indoor and outdoor scenes, six to ten phones, over a
-      private 5G network.</p>
+      wireless network.</p>
 
     <div class="res">
       <div>
