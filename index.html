@@ -98,7 +98,7 @@
 <body>
 <nav class="topnav"><div>
   <strong>Stream4D</strong>
-  <a href="#how">How it works</a><a href="#live">Live scenes</a><a href="#related">Prior systems</a><a href="#compare">Comparisons</a><a href="#results">Results</a>
+  <a href="#live">Live scenes</a><a href="#related">Prior systems</a><a href="#how">How it works</a><a href="#compare">Comparisons</a><a href="#results">Results</a>
 </div></nav>
 
 <div class="container">
@@ -109,24 +109,6 @@
     <p class="lead">Point a few phones at a scene and walk through it live, from anywhere. No depth sensors, no rig,
       no calibration targets.</p>
   </header>
-
-  <section id="how">
-    <h2>How it works</h2>
-    <p class="sub">Stream4D is viewer-centric: the viewer&rsquo;s pose drives which phones stream and which views the model
-      sees. The reconstruction model itself is untouched.</p>
-    <figure style="margin-bottom:28px">
-      <a href="img/fig1.jpg"><img src="img/fig1.jpg" alt="Three panels: smartphones on tripods capture a guitarist in a park; an edge server reconstructs the scene as 3D Gaussians from the phones the viewer needs; a remote viewer with a headset explores the live scene."></a>
-      <figcaption><b>The viewer decides what is captured.</b> Smartphones capture the scene without a fixed rig (left). The
-        viewer&rsquo;s pose decides which <i>k</i> phones stream; the edge server reconstructs the scene from their views in
-        real time as 3D Gaussians and renders it remotely (middle). The viewer explores the live scene with six degrees of
-        freedom (right).</figcaption>
-    </figure>
-    <figure class="frame">
-      <a href="img/fig4.jpg"><img src="img/fig4.jpg" loading="lazy" alt="System overview: pose-guided view selection, motion-adaptive camera streaming, and spatially consistent reconstruction with edge rendering to a remote viewer."></a>
-    </figure>
-    <p class="cap">Phones send ordinary 2D video; the edge (an NVIDIA GH200 that also hosts the private 5G RAN) reconstructs
-      with Depth Anything 3 and returns a rendered 2D view to a Meta Quest 3. No 3D data ever crosses the network.</p>
-  </section>
 
   <section id="live">
     <h2>Walking through live scenes</h2>
@@ -155,6 +137,24 @@
     </div>
   </section>
 
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">Stream4D is viewer-centric: the viewer&rsquo;s pose drives which phones stream and which views the model
+      sees. The reconstruction model itself is untouched.</p>
+    <figure style="margin-bottom:28px">
+      <a href="img/fig1.jpg"><img src="img/fig1.jpg" alt="Three panels: smartphones on tripods capture a guitarist in a park; an edge server reconstructs the scene as 3D Gaussians from the phones the viewer needs; a remote viewer with a headset explores the live scene."></a>
+      <figcaption><b>The viewer decides what is captured.</b> Smartphones capture the scene without a fixed rig (left). The
+        viewer&rsquo;s pose decides which <i>k</i> phones stream; the edge server reconstructs the scene from their views in
+        real time as 3D Gaussians and renders it remotely (middle). The viewer explores the live scene with six degrees of
+        freedom (right).</figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="img/fig4.jpg"><img src="img/fig4.jpg" loading="lazy" alt="System overview: pose-guided view selection, motion-adaptive camera streaming, and spatially consistent reconstruction with edge rendering to a remote viewer."></a>
+    </figure>
+    <p class="cap">Phones send ordinary 2D video; the edge (an NVIDIA GH200 that also hosts the private 5G RAN) reconstructs
+      with Depth Anything 3 and returns a rendered 2D view to a Meta Quest 3. No 3D data ever crosses the network.</p>
+  </section>
 
   <section id="compare">
     <h2>More cameras do not make a better picture</h2>
