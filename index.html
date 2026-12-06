@@ -3,116 +3,395 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stream4D Results</title>
-<link href="https://fonts.googleapis.com/css?family=Titillium+Web:300,400,600&display=swap" rel="stylesheet">
+<title>Stream4D: Real-time End-to-End Volumetric Video from Smartphones over Wireless Networks</title>
+<meta name="description" content="Live 6DoF volumetric video from commodity smartphones over 5G: 27 FPS, 365 ms end to end, 44-62% less uplink.">
+<link href="https://fonts.googleapis.com/css?family=Titillium+Web:300,400,600,700&display=swap" rel="stylesheet">
 <style>
-  /* Layout and type after a common project-page style: 900 px white page, Titillium Web, centred headings over a rule */
+  :root { --ours: #1e7a3c; --base: #b3261e; --ink: #1c1c1c; --mute: #666; --line: #ddd; --tint: #f4f8f5; --link: #1772d0; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #fff; color: #222;
-         font: 300 17px/1.4 "Titillium Web", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  .topnav { background: #eee; }
-  .topnav span { display: inline-block; padding: 14px 16px; font-size: 18px; font-weight: 600; color: #000; }
-  .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
-  h1 { font-size: 36px; font-weight: 500; line-height: 1.15; text-align: center; margin: 32px 0 8px; }
-  .subtitle { text-align: center; color: #666; margin: 0 0 8px; }
-  h2 { font-size: 1.5em; font-weight: 400; text-align: center; margin: 16px 0 4px; }
-  hr { height: 1px; border: 0; border-top: 1px solid #ddd; margin: 0 0 16px; }
-  section { margin: 40px 0; }
-  p { line-height: 1.35; }
-  .note { text-align: center; color: #444; margin: 0 auto 8px; max-width: 760px; }
-  .caption-center { font-size: 16px; color: #666; text-align: center; margin: 8px 0; }
-  .result-video { width: 100%; display: block; border: 1px solid #ddd; border-radius: 8px; background: #000; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #fff; color: var(--ink);
+         font: 300 17px/1.45 "Titillium Web", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  a:link, a:visited { color: var(--link); text-decoration: none; } a:hover { color: #f09228; }
+  b, strong { font-weight: 600; }
+  .ours { color: var(--ours); } .base { color: var(--base); }
 
-  /* scene picker: thumbnails, the active one enlarged with a blue ring */
-  .dots { list-style: none; padding: 0; margin: 20px 0; display: flex; justify-content: center; align-items: center;
-          gap: 24px; flex-wrap: wrap; min-height: 76px; }
-  .dot { background: none; border: 0; padding: 0; cursor: pointer; text-align: center; font: inherit; color: #666; }
-  .dot img { width: 48px; height: 48px; object-fit: cover; border: 2px solid #c1bfbf; border-radius: 8px; padding: 2px;
-             display: block; margin: 0 auto 4px; transition: all .3s ease-in-out; }
-  .dot:hover img { transform: scale(1.1); }
-  .dot[aria-selected="true"] img { width: 64px; height: 64px; border-color: #1772d0; box-shadow: 0 0 10px rgba(23, 114, 208, .7); }
-  .dot[aria-selected="true"] { color: #1772d0; }
-  .dot span { font-size: 13px; }
+  .topnav { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .94); border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(6px); }
+  .topnav div { max-width: 1000px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 20px; overflow-x: auto; }
+  .topnav strong { font-size: 18px; padding: 12px 0; margin-right: auto; }
+  .topnav a { font-size: 15px; font-weight: 400; color: #333; white-space: nowrap; }
 
-  /* wipe comparison: Stream4D underneath, the baseline on top clipped to the left of the handle */
-  .compare { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 9 / 16; overflow: hidden;
-             border: 1px solid #ddd; border-radius: 8px; background: #000; cursor: ew-resize; touch-action: pan-y; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+  header { text-align: center; padding: 36px 0 8px; }
+  h1 { font-size: 40px; font-weight: 600; line-height: 1.12; margin: 0 0 6px; }
+  h1 small { display: block; font-size: 24px; font-weight: 300; margin-top: 6px; }
+  .authors { font-size: 18px; font-weight: 400; margin: 18px 0 2px; }
+  .authors span { white-space: nowrap; margin: 0 8px; }
+  .affil { color: var(--mute); margin: 0; }
+  .lead { font-size: 21px; font-weight: 400; max-width: 800px; margin: 22px auto 24px; line-height: 1.35; }
+  video.hero { width: 100%; display: block; border-radius: 10px; background: #000; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+  .stats li { background: var(--tint); border: 1px solid #dfeae2; border-radius: 10px; padding: 14px 10px; text-align: center; }
+  .stats b { display: block; font-size: 34px; font-weight: 700; line-height: 1.05; color: var(--ours); }
+  .stats span { font-size: 14.5px; font-weight: 400; color: #333; line-height: 1.25; display: block; margin-top: 4px; }
+
+  section { margin: 64px 0; scroll-margin-top: 56px; }
+  h2 { font-size: 30px; font-weight: 600; text-align: center; line-height: 1.2; margin: 0 0 6px; }
+  .sub { text-align: center; color: #444; max-width: 780px; margin: 0 auto 22px; font-size: 18px; }
+  h3 { font-size: 21px; font-weight: 600; margin: 0 0 6px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption, .cap { font-size: 15px; color: var(--mute); margin-top: 8px; line-height: 1.35; }
+  .frame { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
+
+  /* comparison slider */
+  .dots { list-style: none; padding: 0; margin: 14px 0; display: flex; justify-content: center; align-items: center;
+          gap: 20px; flex-wrap: wrap; min-height: 92px; }
+  .dot { background: none; border: 0; padding: 0; cursor: pointer; text-align: center; font: inherit; color: var(--mute); }
+  .dot img { width: 52px; height: 52px; object-fit: cover; border: 2px solid #c1bfbf; border-radius: 8px; padding: 2px;
+             display: block; margin: 0 auto 4px; transition: all .25s ease-in-out; }
+  .dot:hover img { transform: scale(1.08); }
+  .dot[aria-selected="true"] img { width: 68px; height: 68px; border-color: var(--link); box-shadow: 0 0 10px rgba(23, 114, 208, .6); }
+  .dot[aria-selected="true"] { color: var(--link); }
+  .dot span { font-size: 13px; font-weight: 400; }
+  .compare { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 9 / 16; overflow: hidden;
+             border-radius: 10px; background: #000; cursor: ew-resize; touch-action: pan-y; }
   .compare video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .compare .top { clip-path: inset(0 50% 0 0); }
   .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff;
             box-shadow: 0 0 3px rgba(0, 0, 0, .5); pointer-events: none; }
-  .tag { position: absolute; top: 10px; padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: 400;
-         color: #fff; background: rgba(0, 0, 0, .55); pointer-events: none; }
-  .tag.left { left: 10px; } .tag.right { right: 10px; }
-  .rates { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; font-size: 16px; margin: 10px 0 0; }
-  .rates b { font-weight: 600; }
-  .base { color: #b3261e; } .ours { color: #1e7a3c; }
-  a:link, a:visited { color: #1772d0; text-decoration: none; } a:hover { color: #f09228; }
-  .draft { color: #d00000; }
-  .lead { text-align: center; font-size: 20px; font-weight: 400; max-width: 760px; margin: 0 auto 16px; }
-  .lead b { font-weight: 600; }
+  .handle::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+                   border-radius: 50%; background: #fff; color: #333; font: 600 18px/34px sans-serif; text-align: center;
+                   box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+  .tag { position: absolute; top: 10px; padding: 3px 9px; border-radius: 4px; font-size: 14px; font-weight: 600;
+         color: #fff; pointer-events: none; }
+  .tag.left { left: 10px; background: rgba(179, 38, 30, .88); } .tag.right { right: 10px; background: rgba(30, 122, 60, .9); }
+  .cmp-grid { display: grid; grid-template-columns: minmax(0, 440px) 1fr; gap: 32px; align-items: center; }
+  .cmp-side p { margin: 0 0 14px; }
+  .cmp-side .big { font-size: 20px; font-weight: 400; }
+  .note { font-size: 14.5px; color: var(--mute); }
+
+  /* three ideas */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 0 22px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card .n { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+  .card p { margin: 6px 0 10px; font-size: 16px; }
+  .card .k { font-weight: 600; color: var(--ours); font-size: 16px; }
+
+  /* results */
+  .res { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; margin: 0 0 44px; }
+  .res.flip > :first-child { order: 2; }
+  .res > *, .cmp-grid > *, .cards > * { min-width: 0; }
+  .res p { margin: 0 0 10px; }
+  .res .num { font-size: 44px; font-weight: 700; line-height: 1; color: var(--ours); margin: 0 0 6px; }
+  .wide { margin: 0 0 44px; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; font-weight: 400; }
+  th, td { padding: 7px 10px; text-align: center; border-bottom: 1px solid #e6e6e6; white-space: nowrap; }
+  th { font-weight: 600; } th:first-child, td:first-child { text-align: left; }
+  thead th { border-bottom: 2px solid #999; }
+  tr.sum td { font-weight: 600; border-top: 2px solid #999; border-bottom: 0; }
+  tr.us td { background: var(--tint); font-weight: 600; }
+  td.win { color: var(--ours); font-weight: 700; }
+  .yes { color: var(--ours); font-weight: 700; } .no { color: #b9b9b9; }
+  caption { caption-side: bottom; text-align: left; font-size: 15px; color: var(--mute); padding-top: 8px; font-weight: 300; line-height: 1.35; white-space: normal; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 22px 0 40px; text-align: center; color: var(--mute); font-size: 15px; }
+
+  @media (max-width: 760px) {
+    h1 { font-size: 30px; } h1 small { font-size: 19px; } h2 { font-size: 25px; }
+    .stats { grid-template-columns: repeat(2, 1fr); } .stats b { font-size: 28px; }
+    .cmp-grid, .cards, .res { grid-template-columns: 1fr; } .res.flip > :first-child { order: 0; }
+    .topnav a { display: none; }
+  }
 </style>
 </head>
 <body>
-<div class="topnav"><span>Stream4D</span></div>
-<div class="container">
-  <h1>Stream4D <span class="draft">(DRAFT)</span></h1>
-  <p class="subtitle">Live volumetric video from smartphones</p>
+<nav class="topnav"><div>
+  <strong>Stream4D</strong>
+  <a href="#compare">Comparisons</a><a href="#live">Live scenes</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#related">Prior systems</a><a href="#abstract">Abstract</a>
+</div></nav>
 
-  <section id="video">
-    <h2>Result</h2>
-    <hr>
-    <p class="lead">Stream4D: a <b>real-time</b>, <b>end-to-end</b>, <b>bandwidth-efficient</b> volumetric video system
-      that uses smartphones. <b>No depth, no rig is required.</b></p>
-    <video class="result-video" src="videos/trailer.mp4" poster="videos/trailer.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
+<div class="container">
+  <header>
+    <h1>Stream4D<small>Real-time End-to-End Volumetric Video from Smartphones over Wireless Networks</small></h1>
+    <p class="authors"><span>Sergio Lavao</span> <span>Zongshen Wu</span> <span>Ashutosh Sabharwal</span> <span>Robert Likamwa</span> <span>Rahman Doost-Mohammady</span></p>
+    <p class="affil">Rice University</p>
+    <p class="lead">Point a few phones at a scene and walk through it live, from anywhere. No depth sensors, no rig,
+      no calibration targets: just smartphones on a 5G network.</p>
+    <ul class="stats">
+      <li><b>27 FPS</b><span>live 3D reconstruction updates, against 11 with all views</span></li>
+      <li><b>365 ms</b><span>end to end, from phone camera to headset display</span></li>
+      <li><b>&minus;36%</b><span>LPIPS near input views (+3.9 dB PSNR) than using every phone</span></li>
+      <li><b>44&ndash;62%</b><span>less uplink: only 3 of up to 10 phones stream at a time</span></li>
+    </ul>
+  </header>
+
+  <section id="teaser">
+    <figure>
+      <a href="img/fig1.jpg"><img src="img/fig1.jpg" alt="Three panels: smartphones on tripods capture a guitarist in a park; an edge server reconstructs the scene as 3D Gaussians from the phones the viewer needs; a remote viewer with a headset explores the live scene."></a>
+      <figcaption><b>The viewer decides what is captured.</b> Smartphones capture the scene without a fixed rig (left). The
+        viewer&rsquo;s pose decides which <i>k</i> phones stream; the edge server reconstructs the scene from their views in
+        real time as 3D Gaussians and renders it remotely (middle). The viewer explores the live scene with six degrees of
+        freedom (right).</figcaption>
+    </figure>
   </section>
 
-  <section id="comparisons">
-    <h2>Comparisons</h2>
-    <hr>
-    <p class="note">The same recorded phone frames and the same camera path, played in real time: each method shows only
-      its newest finished reconstruction. Left of the slider: the baseline, DA3 reconstructing from every phone. Right:
-      Stream4D, reconstructing from the three phones most relevant to the viewer. Drag (or hover) to compare.</p>
+  <section id="compare">
+    <h2>More cameras do not make a better picture</h2>
+    <p class="sub">Feeding every phone to a 3D foundation model costs uplink and time, and its pose and depth errors show
+      up as ghosting. Three well-chosen views are sharper <em>and</em> faster.</p>
     <ul class="dots" id="picker" role="tablist"></ul>
-    <div class="compare" id="compare">
-      <video id="v-ours" muted loop playsinline preload="auto"></video>
-      <video id="v-base" class="top" muted loop playsinline preload="auto"></video>
-      <div class="handle" id="handle"></div>
-      <span class="tag left">Baseline</span><span class="tag right">Stream4D</span>
+    <div class="cmp-grid">
+      <div class="compare" id="compare-box">
+        <video id="v-ours" muted loop playsinline preload="auto"></video>
+        <video id="v-base" class="top" muted loop playsinline preload="auto"></video>
+        <div class="handle" id="handle"></div>
+        <span class="tag left">All views</span><span class="tag right">Stream4D</span>
+      </div>
+      <div class="cmp-side">
+        <p class="big"><b>Drag the slider.</b> Same recorded phone frames, same viewer path, played in real time: each
+          side shows only its newest finished reconstruction.</p>
+        <p><b class="base">Left: all views.</b> Depth Anything 3 reconstructs from every phone (<span id="n-phones"></span>).
+          The scene ghosts and lags behind the motion.</p>
+        <p><b class="ours">Right: Stream4D.</b> The three phones most relevant to the viewer, re-selected as the viewer
+          moves and aligned to one world frame.</p>
+        <p id="caption"></p>
+        <p class="note" id="rates"></p>
+        <p class="note">These clips are rendered offline from recorded runs. The all-views side runs the unmodified
+          PyTorch model; with the same TensorRT-optimized model as Stream4D, all views reach 11 updates per second in the
+          live system (see <a href="#speed">reconstruction time</a>).</p>
+      </div>
     </div>
-    <div class="rates" id="rates"></div>
-    <p class="caption-center" id="caption"></p>
+  </section>
+
+  <section id="live">
+    <h2>Walking through live scenes</h2>
+    <p class="sub">Stream4D output as the viewer moves freely: indoors and outdoors, with people in motion.</p>
+    <video class="hero" src="videos/trailer.mp4" poster="videos/trailer.jpg" muted loop playsinline controls preload="none"></video>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">Stream4D is viewer-centric: the viewer&rsquo;s pose drives which phones stream and which views the model
+      sees. The reconstruction model itself is untouched.</p>
+    <div class="cards">
+      <div class="card"><div class="n">1 &middot; Select</div><h3>Pose-guided view selection</h3>
+        <p>A geometric relevance score (viewing angle and distance to the viewer) ranks the phones without looking at
+          their video. The top <i>k</i>&nbsp;=&nbsp;3 are reconstructed, most relevant first.</p>
+        <div class="k">0.83&times; the LPIPS of all views; an oracle gets 0.73&times;, random 1.96&times;</div></div>
+      <div class="card"><div class="n">2 &middot; Stream</div><h3>Motion-adaptive camera streaming</h3>
+        <p>Unselected phones pause their encoder but keep their connection, so they resume fast. A 2&nbsp;s linger absorbs
+          rapid changes as the viewer moves.</p>
+        <div class="k">Resume in 0.20 s instead of 0.96 s (median)</div></div>
+      <div class="card"><div class="n">3 &middot; Align</div><h3>Spatially consistent reconstruction</h3>
+        <p>Every reconstruction is mapped to the world frame of a one-shot, target-free calibration, so the scene does
+          not jump when the selected phones change.</p>
+        <div class="k">58% less image displacement across camera switches</div></div>
+    </div>
+    <figure class="frame">
+      <a href="img/fig4.jpg"><img src="img/fig4.jpg" loading="lazy" alt="System overview: pose-guided view selection, motion-adaptive camera streaming, and spatially consistent reconstruction with edge rendering to a remote viewer."></a>
+    </figure>
+    <p class="cap">Phones send ordinary 2D video; the edge (an NVIDIA GH200 that also hosts the private 5G RAN) reconstructs
+      with Depth Anything 3 and returns a rendered 2D view to a Meta Quest 3. No 3D data ever crosses the network.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p class="sub">Eight live runs (30 captures, 62 minutes) of five indoor and outdoor scenes, six to ten phones, over a
+      private 5G network.</p>
+
+    <div class="res">
+      <div>
+        <p class="num">&minus;36% LPIPS</p>
+        <h3>Sharper near input views, in every scene</h3>
+        <p>With <i>k</i>&nbsp;=&nbsp;3, LPIPS drops by 16&ndash;45% across all five scenes when the viewer is near an input view,
+          and PSNR improves by 3.9&nbsp;dB on average.</p>
+        <p>Between views, quality is comparable on average: better in Office and Conference, worse in Outdoor&nbsp;2.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th rowspan="2">LPIPS &darr;</th><th colspan="2">Near views</th><th colspan="2">Between views</th></tr>
+            <tr><th class="base">All views</th><th class="ours">Stream4D</th><th class="base">All views</th><th class="ours">Stream4D</th></tr></thead>
+          <tbody>
+            <tr><td>Desk</td><td>0.27</td><td class="win">0.16</td><td>0.44</td><td>0.44</td></tr>
+            <tr><td>Office</td><td>0.25</td><td class="win">0.14</td><td>0.35</td><td class="win">0.29</td></tr>
+            <tr><td>Outdoor</td><td>0.34</td><td class="win">0.20</td><td>0.51</td><td>0.50</td></tr>
+            <tr><td>Outdoor 2</td><td>0.23</td><td class="win">0.20</td><td><b>0.29</b></td><td>0.39</td></tr>
+            <tr><td>Conference</td><td>0.27</td><td class="win">0.18</td><td>0.35</td><td class="win">0.32</td></tr>
+            <tr class="sum"><td>Mean</td><td>0.27</td><td class="win">0.18</td><td>0.38</td><td>0.38</td></tr>
+          </tbody>
+          <caption>Mean LPIPS against a held-out phone, using Depth Anything 3 (lower is better).</caption>
+        </table>
+      </div>
+    </div>
+
+    <figure class="wide">
+      <a href="img/fig21.jpg"><img src="img/fig21.jpg" loading="lazy" alt="Renders of four scenes: ground truth, all views, and Stream4D at the ground-truth pose and at a closer novel view. All views shows ghosting; Stream4D is sharper."></a>
+      <figcaption>Ground truth, all views and Stream4D at a held-out phone&rsquo;s pose (left three columns), then all views
+        and Stream4D from a closer novel view (right two columns).</figcaption>
+    </figure>
+
+    <div class="res flip">
+      <div>
+        <p class="num">44&ndash;62% less uplink</p>
+        <h3>Half the bandwidth, a steady 30 FPS per stream</h3>
+        <p>Aggregate uplink falls from 17.6&ndash;25.6&nbsp;Mb/s to 9.4&ndash;9.8&nbsp;Mb/s. Under limited uplink capacity,
+          streaming every phone stalls 11% of the time; Stream4D did not stall in the same experiment.</p>
+      </div>
+      <figure class="frame"><a href="img/fig16.png"><img src="img/fig16.png" loading="lazy" alt="Bar charts per scene: camera uplink drops 44 to 62 percent with Stream4D; received frame rate stays at 30 FPS."></a></figure>
+    </div>
+
+    <div class="res" id="speed">
+      <div>
+        <p class="num">37 ms per update</p>
+        <h3>Real time, however many phones connect</h3>
+        <p>Reconstruction time grows with every input view: 132&nbsp;ms with ten. Selecting three bounds it at 37&nbsp;ms,
+          which sustains 27 updates per second against 11 with all seven views of the outdoor scene.</p>
+      </div>
+      <figure class="frame"><a href="img/fig15.png"><img src="img/fig15.png" loading="lazy" alt="Bar chart of reconstruction time against the number of views: 37 ms at 3 views up to 132 ms at 10 views with the optimized model."></a></figure>
+    </div>
+
+    <div class="res flip">
+      <div>
+        <p class="num">365 ms end to end</p>
+        <h3>From the phone&rsquo;s camera to the headset</h3>
+        <p>With ten phones connected, Stream4D cuts reconstruction from 132 to 37&nbsp;ms and end-to-end latency from 457
+          to 365&nbsp;ms. The rest is mostly WebRTC transport in and out.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Latency (ms)</th><th class="base">All views (N&nbsp;=&nbsp;10)</th><th class="ours">Stream4D (k&nbsp;=&nbsp;3)</th></tr></thead>
+          <tbody>
+            <tr><td>Camera WebRTC receive</td><td>107 &plusmn; 13</td><td>112 &plusmn; 16</td></tr>
+            <tr><td>NVDEC</td><td>8 &plusmn; 2</td><td>7 &plusmn; 3</td></tr>
+            <tr><td>Frame synchronization</td><td>31 &plusmn; 4</td><td>33 &plusmn; 6</td></tr>
+            <tr><td>Reconstruction</td><td>132 &plusmn; 1</td><td class="win">37 &plusmn; 2</td></tr>
+            <tr><td>Alignment</td><td>&ndash;</td><td>&lt; 1</td></tr>
+            <tr><td>Gaussian rendering</td><td>22 &plusmn; 5</td><td>16 &plusmn; 3</td></tr>
+            <tr><td>NVENC</td><td>3 &plusmn; 1</td><td>4 &plusmn; 2</td></tr>
+            <tr><td>WebRTC send&ndash;receive</td><td>154 &plusmn; 32</td><td>156 &plusmn; 31</td></tr>
+            <tr class="sum"><td>End to end</td><td>457 &plusmn; 35</td><td class="win">365 &plusmn; 36</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="res">
+      <div>
+        <p class="num">0.20 s to resume</p>
+        <h3>Paused phones come back before the viewer notices</h3>
+        <p>Pausing the encoder while keeping the connection, the server-side decoder and the radio attachment cuts the
+          median time to high-quality video (SSIM&nbsp;&ge;&nbsp;0.9) from 0.96&nbsp;s to 0.20&nbsp;s. Once a newly selected
+          phone&rsquo;s first frame arrives, LPIPS falls from 0.72 to 0.19 within 200&nbsp;ms.</p>
+      </div>
+      <figure class="frame"><a href="img/fig5.png"><img src="img/fig5.png" loading="lazy" alt="CDF of time to resume high-quality video: Stream4D pause has a median of 0.20 s, reconnecting 0.96 s."></a></figure>
+    </div>
+
+    <div class="res flip">
+      <div>
+        <p class="num">&minus;58% displacement</p>
+        <h3>The scene stays put when the cameras change</h3>
+        <p>Feed-forward models place each reconstruction in its own frame. Aligning to cached calibrated poses, and
+          anchoring to the most relevant phone when the selected phones sit in a line, keeps the picture still.</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Across camera switches</th><th>No re-alignment</th><th>Umeyama</th><th class="ours">Stream4D</th></tr></thead>
+            <tbody>
+              <tr><td>Image displacement (%)</td><td>0.86</td><td>1.86</td><td class="win">0.36</td></tr>
+              <tr><td>Image change (LPIPS)</td><td>0.183</td><td>0.206</td><td class="win">0.146</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure><a href="img/fig19.jpg"><img src="img/fig19.jpg" loading="lazy" alt="Renders just after a camera switch: no re-alignment LPIPS 0.28, Umeyama only 0.61, Stream4D 0.11."></a>
+        <figcaption>The rendered view right after the selected phones change.</figcaption></figure>
+    </div>
+
+    <figure class="wide frame">
+      <a href="img/fig20.png"><img src="img/fig20.png" loading="lazy" alt="Box plots of LPIPS and PSNR per scene for DA3, AnySplat and WorldMirror 2.0, all views against Stream4D, near and between views."></a>
+    </figure>
+    <p class="cap" style="margin-top:-36px"><b>Not tied to one model.</b> At near views, Stream4D with <i>k</i>&nbsp;=&nbsp;3 reduces
+      mean LPIPS by 36%, 49% and 27% with Depth Anything 3, AnySplat and WorldMirror&nbsp;2.0, and improves PSNR by 3.9, 3.8
+      and 2.1&nbsp;dB, with no change to any of the models.</p>
+  </section>
+
+  <section id="related">
+    <h2>What no earlier live system combines</h2>
+    <p class="sub">RGB-only capture, no calibration procedure, wireless cameras, the whole scene, and capture that follows
+      the viewer.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>System</th><th>3D format</th><th>RGB only</th><th>Calibration free</th><th>Wireless capture</th><th>Whole scene</th><th>Viewer-driven capture</th></tr></thead>
+        <tbody>
+          <tr><td>MetaStream</td><td>Point cloud</td><td class="no">&times;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td><td class="no">&times;</td></tr>
+          <tr><td>MeshReduce</td><td>TSDF mesh</td><td class="no">&times;</td><td class="no">&times;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td></tr>
+          <tr><td>LiVo</td><td>Point cloud</td><td class="no">&times;</td><td class="no">&times;</td><td class="no">&times;</td><td class="yes">&check;</td><td>&#9702;</td></tr>
+          <tr><td>Tele360</td><td>3D Gaussians</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="no">&times;</td><td class="no">&times;</td><td class="no">&times;</td></tr>
+          <tr class="us"><td>Stream4D</td><td>3D Gaussians</td><td class="yes">&check;</td><td class="yes">&check;&dagger;</td><td class="yes">&check;</td><td class="yes">&check;</td><td class="yes">&check;</td></tr>
+        </tbody>
+        <caption>&#9702; LiVo drops content outside the viewer&rsquo;s view after reconstruction. &dagger; Poses come from one
+          frame per phone at the start of a session; the phones then stay fixed.</caption>
+      </table>
+    </div>
+  </section>
+
+  <section id="abstract">
+    <h2>Abstract</h2>
+    <p>Real-time volumetric video allows viewers to explore live 3D scenes with six degrees of freedom (6DoF). However,
+      existing systems perform 3D reconstruction on dedicated camera rigs connected to local servers, limiting real-time
+      volumetric video to indoor, controlled settings or pre-recorded scenes. In response, we develop Stream4D, a system
+      that captures the scene from multiple commodity smartphones, streams their video over wireless networks, and
+      reconstructs the live scene using 3D foundation models. The key challenge is that reconstruction quality generally
+      improves with additional views, but each active camera adds a stream that the uplink must carry and a view that the
+      3D reconstruction model must process. Streaming all cameras can therefore congest the uplink, and processing all
+      views can prevent the system from meeting real-time requirements. Our key insight is that a few well-selected views
+      can save bandwidth, reduce processing time, and maintain or even improve reconstruction quality. Stream4D therefore
+      reconstructs from the <i>k</i> most relevant views, selected and ordered based on viewer feedback, and pauses the
+      encoders of unselected phones. We evaluate Stream4D on eight live runs across five scenes, with up to 10 smartphones
+      over a 5G network. Compared with streaming and processing all cameras, Stream4D with <i>k</i>&nbsp;=&nbsp;3 reduces
+      LPIPS by 36% and improves PSNR by 3.9&nbsp;dB on average near input views, while maintaining comparable quality
+      between views on average. Stream4D reduces uplink demand by 44&ndash;62% and sustains 27&nbsp;FPS at 365&nbsp;ms
+      end-to-end latency.</p>
   </section>
 </div>
+
+<footer>Stream4D &middot; Rice University &middot; All numbers on this page are from the paper.</footer>
+
 <script>
-// One entry per scene: two renders of the same camera path, and each method's measured reconstructions per second.
+// One entry per scene: two renders of the same viewer path. phones: how many the all-views side reconstructs from;
+// rates: reconstruction updates per second measured while rendering these clips (all views in PyTorch, Stream4D).
 const SCENES = [
-  { name: "Table", id: "outdoor", rates: [3.3, 26.7], text: "The viewer steps toward the person and moves around him (±5°)." },
-  { name: "Tree", id: "fig1", rates: [3.8, 26.8], text: "The viewer steps toward the person and moves around him (±10°)." },
-  { name: "Conference", id: "conference", rates: [3.3, 26.9], text: "The person gets up and walks around the room; the viewer steps forward and moves around (±10°)." },
-  { name: "Desk", id: "desk", rates: [3.3, 26.9], text: "The viewer moves from one phone's pose to another's, then steps toward the person." },
+  { name: "Table", id: "outdoor", phones: 8, rates: [3.3, 26.7], text: "The viewer steps toward the person and moves around him (±5°)." },
+  { name: "Tree", id: "fig1", phones: 7, rates: [3.8, 26.8], text: "The viewer steps toward the person and moves around him (±10°)." },
+  { name: "Conference", id: "conference", phones: 8, rates: [3.3, 26.9], text: "The person gets up and walks around the room; the viewer steps forward and moves around (±10°)." },
+  { name: "Desk", id: "desk", phones: 8, rates: [3.3, 26.9], text: "The viewer moves from one phone's pose to another's, then steps toward the person." },
+  { name: "Office", id: "office", phones: 8, rates: [3.3, 26.6], text: "The viewer steps toward the person and moves around him." },
+  { name: "Walkway", id: "outdoor2", phones: 8, rates: [3.3, 26.6], text: "The viewer steps toward the person and moves around him." },
 ];
 
-const picker = document.getElementById("picker"), box = document.getElementById("compare");
+const picker = document.getElementById("picker"), box = document.getElementById("compare-box");
 const ours = document.getElementById("v-ours"), base = document.getElementById("v-base"), handle = document.getElementById("handle");
 
-function show(i) {
+function show(i, play) {
   const s = SCENES[i];
   [...picker.children].forEach((li, j) => li.firstChild.setAttribute("aria-selected", j === i));
   ours.src = `videos/${s.id}_ours.mp4`; base.src = `videos/${s.id}_baseline.mp4`; ours.poster = `videos/${s.id}_ours.jpg`;
-  const r = (k, cls, label) => `<span class="${cls}"><b>${label}</b>${s.rates[k] ? ` · ${s.rates[k]} reconstructions/s` : ""}</span>`;
-  document.getElementById("rates").innerHTML = r(0, "base", "Baseline: DA3, all phones") + r(1, "ours", "Stream4D");
+  document.getElementById("n-phones").textContent = `${s.phones} here`;
   document.getElementById("caption").textContent = s.text;
-  Promise.all([ours.play(), base.play()]).catch(() => {});
+  document.getElementById("rates").textContent = `Measured for this clip: all views ${s.rates[0]} updates/s, Stream4D ${s.rates[1]} updates/s.`;
+  if (play) Promise.all([ours.play(), base.play()]).catch(() => {});
 }
 SCENES.forEach((s, i) => {
   const li = document.createElement("li"), b = document.createElement("button");
   b.className = "dot"; b.type = "button"; b.setAttribute("role", "tab");
   b.innerHTML = `<img alt="" src="videos/${s.id}_ours.jpg"><span></span>`; b.lastChild.textContent = s.name;
-  b.onclick = () => show(i); li.append(b); picker.append(li);
+  b.onclick = () => show(i, true); li.append(b); picker.append(li);
 });
 
-// keep the two videos on the same frame (the baseline follows Stream4D)
+// keep the two videos on the same frame (the all-views side follows Stream4D)
 ours.addEventListener("timeupdate", () => { if (Math.abs(base.currentTime - ours.currentTime) > 0.05) base.currentTime = ours.currentTime; });
 ours.addEventListener("seeked", () => { base.currentTime = ours.currentTime; });
 
@@ -124,7 +403,10 @@ function wipe(e) {
 box.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) wipe(e); });
 box.addEventListener("pointerdown", wipe);
 
-show(0);
+// load and play the comparison only once it scrolls into view
+show(0, false);
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { ours.play().catch(() => {}); base.play().catch(() => {}); o.disconnect(); } },
+  { threshold: 0.25 }).observe(box);
 </script>
 </body>
 </html>
